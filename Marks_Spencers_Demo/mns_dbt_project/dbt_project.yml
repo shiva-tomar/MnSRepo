@@ -1,0 +1,22 @@
+name: 'sap_idoc_wbbdld06'
+version: '1.0.0'
+config-version: 2
+
+profile: 'snowflake_sap'
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+models:
+  sap_idoc_wbbdld06:
+    staging:
+      schema: STAGING
+      materialized: view         # Lightweight — just parsing SQL
+    intermediate:
+      schema: INTERMEDIATE
+      materialized: ephemeral   # No physical table; used in pipeline
+    mart:
+      schema: MART
+      materialized: table        # Final gold layer — fully materialized
+      tags: ["daily"]

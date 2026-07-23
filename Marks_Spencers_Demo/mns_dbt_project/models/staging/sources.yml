@@ -1,0 +1,43 @@
+version: 2
+
+sources:
+  - name: raw
+    database: SAP_IDOC_DB
+    schema: RAW
+    tables:
+      - name: WBBDLD06_RAW
+        description: "Raw SAP IDoc XML files loaded from stage — WBBDLD06 Article Master"
+        columns:
+          - name: FILE_NAME
+            description: "Source filename"
+          - name: LOADED_AT
+            description: "Timestamp when file was loaded"
+          - name: XML_CONTENT
+            description: "Full XML parsed as VARIANT"
+
+models:
+  - name: stg_idoc_header
+    columns:
+      - name: docnum
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_idoc_article
+    columns:
+      - name: matnr
+        tests:
+          - not_null
+      - name: currency
+        tests:
+          - accepted_values:
+              values: ['INR', 'GBP', 'USD', 'EUR']
+
+  - name: mart_article_master
+    columns:
+      - name: material_number
+        tests:
+          - not_null
+      - name: primary_ean
+        tests:
+          - not_null

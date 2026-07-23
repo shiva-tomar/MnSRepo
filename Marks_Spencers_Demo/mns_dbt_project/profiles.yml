@@ -1,0 +1,12 @@
+snowflake_sap:
+  target: dev
+  outputs:
+    dev:
+      type: snowflake
+      account: ""
+      user: ""
+      role: SYSADMIN
+      database: SAP_IDOC_DB
+      warehouse: IDOC_WH
+      schema: STAGING
+      threads: 4
