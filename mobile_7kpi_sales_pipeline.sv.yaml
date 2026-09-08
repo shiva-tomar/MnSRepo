@@ -1,0 +1,1279 @@
+name: mobile_7kpi_sales_pipeline
+description: >
+  Sales pipeline and daily movement KPI semantic view migrated from Tableau workbook.
+  Covers loan lifecycle metrics including login, sanction, reject, disbursal, cancel,
+  credit PD, tech approval, WIRR, insurance penetration, fee penetration, and IMD amounts.
+  Supports hierarchy-based filtering (VH, NSM, ZH, SH, NCH, ZCH, ZCM, SCM) and
+  channel/product/geography dimensions.
+
+tables:
+  - name: MOBILE_7KPI_PT
+    description: >
+      Core sales pipeline fact table containing loan application KPIs including
+      login, sanction, reject, disbursal, cancel counts and amounts, with
+      current month (cm), last month same day (lmsd), and point-in-time (pt) variants.
+      Grain: one row per loan application per action date combination.
+    base_table:
+      database: DISHA_MART_ANALYTICS
+      schema: TABLEAU_PREP
+      table: mobile_7kpi_pt
+
+    dimensions:
+      # ---- Date Dimensions ----
+      - name: ACTION_DATE
+        synonyms:
+          - action date
+          - transaction date
+        description: Date of the loan action (login, sanction, reject, disbursal, cancel).
+        expr: ACTION_DATE
+        data_type: DATE
+
+      - name: REP_DATE_PT
+        synonyms:
+          - report date
+          - reporting date
+        description: Reporting reference date used for period comparisons and day filters.
+        expr: REP_DATE_PT
+        data_type: DATE
+
+      - name: DATE_PT
+        synonyms:
+          - date pt
+        description: General date field for the record.
+        expr: DATE_PT
+        data_type: DATE
+
+      - name: DAT_DISB_NEW
+        synonyms:
+          - disbursal date
+          - disbursement date
+        description: Date of new disbursal.
+        expr: DAT_DISB_NEW
+        data_type: DATE
+
+      - name: FIRST_DISBURSAL_DATE_PT
+        synonyms:
+          - first disbursal date
+        description: Date of first disbursal for the loan.
+        expr: FIRST_DISBURSAL_DATE_PT
+        data_type: DATE
+
+      - name: PART_DISBURSAL_DATE_CM_PT
+        synonyms:
+          - part disbursal date current month
+        description: Date of part disbursal in the current month.
+        expr: PART_DISBURSAL_DATE_CM_PT
+        data_type: DATE
+
+      - name: DAT_PMT
+        synonyms:
+          - payment date
+        description: Date of payment.
+        expr: DAT_PMT
+        data_type: DATE
+
+      - name: CHQ_HANDOVER_DATE
+        synonyms:
+          - cheque handover date
+        description: Date when cheque was handed over.
+        expr: CHQ_HANDOVER_DATE
+        data_type: DATE
+
+      - name: MIN_TECH_APPROVED_DATE
+        synonyms:
+          - tech approval date
+          - minimum tech approved date
+        description: Earliest date when technical approval was granted for the loan.
+        expr: MIN_TECH_APPROVED_DATE
+        data_type: DATE
+
+      - name: PD_COMPLETION_DATE
+        synonyms:
+          - pd completion date
+          - personal discussion date
+        description: Date when personal discussion (PD) was completed.
+        expr: PD_COMPLETION_DATE
+        data_type: TIMESTAMP
+
+      - name: LMSD_PT
+        synonyms:
+          - last month same day
+        description: Last month same day timestamp reference.
+        expr: LMSD_PT
+        data_type: TIMESTAMP
+
+      - name: LLMSD_PT
+        synonyms:
+          - last to last month same day
+        description: Last to last month same day timestamp reference.
+        expr: LLMSD_PT
+        data_type: TIMESTAMP
+
+      # ---- Sales Hierarchy Dimensions ----
+      - name: VH_ID
+        synonyms:
+          - vertical head id
+        description: Vertical Head employee ID.
+        expr: VH_ID
+        data_type: VARCHAR
+
+      - name: VH_NAME
+        synonyms:
+          - vertical head name
+        description: Vertical Head name.
+        expr: VH_NAME
+        data_type: VARCHAR
+
+      - name: NSM_ID
+        synonyms:
+          - national sales manager id
+        description: National Sales Manager employee ID.
+        expr: NSM_ID
+        data_type: VARCHAR
+
+      - name: NSM_NAME
+        synonyms:
+          - national sales manager name
+        description: National Sales Manager name.
+        expr: NSM_NAME
+        data_type: VARCHAR
+
+      - name: ZH_ID
+        synonyms:
+          - zonal head id
+        description: Zonal Head employee ID.
+        expr: ZH_ID
+        data_type: VARCHAR
+
+      - name: ZH_NAME
+        synonyms:
+          - zonal head name
+        description: Zonal Head name.
+        expr: ZH_NAME
+        data_type: VARCHAR
+
+      - name: SH_ID
+        synonyms:
+          - state head id
+        description: State Head employee ID.
+        expr: SH_ID
+        data_type: VARCHAR
+
+      - name: SH_NAME
+        synonyms:
+          - state head name
+        description: State Head name.
+        expr: SH_NAME
+        data_type: VARCHAR
+
+      # ---- Credit Hierarchy Dimensions ----
+      - name: NCH_ID
+        synonyms:
+          - national credit head id
+        description: National Credit Head employee ID.
+        expr: NCH_ID
+        data_type: VARCHAR
+
+      - name: NCH_NAME
+        synonyms:
+          - national credit head name
+        description: National Credit Head name.
+        expr: NCH_NAME
+        data_type: VARCHAR
+
+      - name: ZCH_ID
+        synonyms:
+          - zonal credit head id
+        description: Zonal Credit Head employee ID.
+        expr: ZCH_ID
+        data_type: VARCHAR
+
+      - name: ZCH_NAME
+        synonyms:
+          - zonal credit head name
+        description: Zonal Credit Head name.
+        expr: ZCH_NAME
+        data_type: VARCHAR
+
+      - name: ZCM_ID
+        synonyms:
+          - zonal credit manager id
+        description: Zonal Credit Manager employee ID.
+        expr: ZCM_ID
+        data_type: VARCHAR
+
+      - name: ZCM_NAME
+        synonyms:
+          - zonal credit manager name
+        description: Zonal Credit Manager name.
+        expr: ZCM_NAME
+        data_type: VARCHAR
+
+      - name: SCM_ID
+        synonyms:
+          - state credit manager id
+        description: State Credit Manager employee ID.
+        expr: SCM_ID
+        data_type: VARCHAR
+
+      - name: SCM_NAME
+        synonyms:
+          - state credit manager name
+        description: State Credit Manager name.
+        expr: SCM_NAME
+        data_type: VARCHAR
+
+      - name: CREDIT_HEAD_ID
+        synonyms:
+          - credit head id
+        description: Credit Head employee ID.
+        expr: CREDIT_HEAD_ID
+        data_type: VARCHAR
+
+      - name: CREDIT_HEAD_NAME
+        synonyms:
+          - credit head name
+        description: Credit Head name.
+        expr: CREDIT_HEAD_NAME
+        data_type: VARCHAR
+
+      # ---- Geography Dimensions ----
+      - name: GEO_STATE
+        synonyms:
+          - geographic state
+          - geo state
+        description: Geographic state of the branch.
+        expr: GEO_STATE
+        data_type: VARCHAR
+
+      - name: GEO_BRANCH
+        synonyms:
+          - geographic branch
+          - geo branch
+        description: Geographic branch name.
+        expr: GEO_BRANCH
+        data_type: VARCHAR
+
+      - name: BUSINESS_STATE_C
+        synonyms:
+          - business state
+        description: Business state classification.
+        expr: BUSINESS_STATE_C
+        data_type: VARCHAR
+
+      - name: BUSINESS_BRANCH_C
+        synonyms:
+          - business branch
+        description: Business branch classification.
+        expr: BUSINESS_BRANCH_C
+        data_type: VARCHAR
+
+      # ---- Product and Business Dimensions ----
+      - name: BUSINESS_VERTICAL
+        synonyms:
+          - vertical
+          - business vertical
+        description: Business vertical (HL or NHL).
+        expr: BUSINESS_VERTICAL
+        data_type: VARCHAR
+
+      - name: PRODUCT_NAME
+        synonyms:
+          - product
+        description: Loan product name.
+        expr: PRODUCT_NAME
+        data_type: VARCHAR
+
+      - name: PRODUCT_CATEGORY
+        synonyms:
+          - product category
+          - hl nhl
+        description: Product category (HL/NHL classification).
+        expr: PRODUCT_CATEGORY
+        data_type: VARCHAR
+
+      # ---- Loan Dimensions ----
+      - name: LOAN_APPLICATION_NAME
+        synonyms:
+          - loan application
+          - application name
+        description: Unique loan application identifier/name.
+        expr: LOAN_APPLICATION_NAME
+        data_type: VARCHAR
+
+      - name: LAN_NEW
+        synonyms:
+          - loan account number
+        description: New loan account number.
+        expr: LAN_NEW
+        data_type: VARCHAR
+
+      - name: DISB_TYPE
+        synonyms:
+          - disbursal type
+        description: Type of disbursal (first, part, etc.).
+        expr: DISB_TYPE
+        data_type: VARCHAR
+
+      - name: PAYMENT_MODE
+        synonyms:
+          - payment mode
+        description: Mode of payment.
+        expr: PAYMENT_MODE
+        data_type: VARCHAR
+
+      - name: PD_MODE__C
+        synonyms:
+          - pd mode
+        description: Mode of personal discussion (Manual, Tele, Video).
+        expr: PD_MODE__C
+        data_type: VARCHAR
+
+      # ---- RO (Relationship Officer) Dimensions ----
+      - name: RO_ID_DIM
+        synonyms:
+          - relationship officer id
+          - ro id
+        description: Relationship Officer employee ID.
+        expr: RO_ID_DIM
+        data_type: VARCHAR
+
+      - name: RO_NAME_DIM
+        synonyms:
+          - relationship officer name
+          - ro name
+        description: Relationship Officer name.
+        expr: RO_NAME_DIM
+        data_type: VARCHAR
+
+      # ---- Channel Flag Dimensions ----
+      - name: CHANNEL_PT
+        synonyms:
+          - channel
+          - sourcing channel
+        description: >
+          Derived channel classification based on flag columns:
+          E-Mitra, Direct, DSA, LP, Mitra, Marketing, or Others.
+        expr: >
+          CASE
+            WHEN E_MITRA_FLAG = 1 THEN 'E-Mitra'
+            WHEN DIRECT_FLAG = 1 THEN 'Direct'
+            WHEN DSA_FLAG = 1 THEN 'DSA'
+            WHEN LP_FLAG = 1 THEN 'LP'
+            WHEN AAVASMITRA_FLAG = 1 THEN 'Mitra'
+            WHEN MARKETING_LOGIN_FLAG = 1 THEN 'Marketing'
+            ELSE 'Others'
+          END
+        data_type: VARCHAR
+
+      # ---- String Count/Flag Dimensions ----
+      - name: FD_PT
+        synonyms:
+          - first disbursal pt
+        description: First disbursal identifier string (used for COUNTD in Tableau).
+        expr: FD_PT
+        data_type: VARCHAR
+
+      - name: FD_RTGS_PT
+        synonyms:
+          - first disbursal rtgs
+        description: First disbursal RTGS identifier string.
+        expr: FD_RTGS_PT
+        data_type: VARCHAR
+
+      - name: PART_DISBURSAL_PT
+        synonyms:
+          - part disbursal pt
+        description: Part disbursal identifier string (used for COUNTD in Tableau).
+        expr: PART_DISBURSAL_PT
+        data_type: VARCHAR
+
+      - name: PD_CREDIT_CASES_PT
+        synonyms:
+          - pd credit cases
+        description: PD credit cases identifier string (used for COUNTD in Tableau).
+        expr: PD_CREDIT_CASES_PT
+        data_type: VARCHAR
+
+      - name: M_PD_CREDIT_CASES_PT
+        synonyms:
+          - manual pd credit cases
+        description: Manual PD credit cases identifier string.
+        expr: M_PD_CREDIT_CASES_PT
+        data_type: VARCHAR
+
+      - name: T_PD_CREDIT_CASES_PT
+        synonyms:
+          - tele pd credit cases
+        description: Tele PD credit cases identifier string.
+        expr: T_PD_CREDIT_CASES_PT
+        data_type: VARCHAR
+
+      - name: V_PD_CREDIT_CASES_PT
+        synonyms:
+          - video pd credit cases
+        description: Video PD credit cases identifier string.
+        expr: V_PD_CREDIT_CASES_PT
+        data_type: VARCHAR
+
+      - name: DISBURSAL_COUNT_CM_PT
+        synonyms:
+          - disbursal count current month string
+        description: Disbursal count current month (stored as string, used for COUNTD).
+        expr: DISBURSAL_COUNT_CM_PT
+        data_type: VARCHAR
+
+      - name: DISB_COUNT_LMSD_PT
+        synonyms:
+          - disbursal count lmsd string
+        description: Disbursal count LMSD (stored as string, used for COUNTD).
+        expr: DISB_COUNT_LMSD_PT
+        data_type: VARCHAR
+
+      - name: FD_COUNT_CM_PT
+        synonyms:
+          - first disbursal count cm string
+        description: First disbursal count current month (stored as string).
+        expr: FD_COUNT_CM_PT
+        data_type: VARCHAR
+
+      - name: PART_DISBURSAL_COUNT_CM_PT
+        synonyms:
+          - part disbursal count cm string
+        description: Part disbursal count current month (stored as string).
+        expr: PART_DISBURSAL_COUNT_CM_PT
+        data_type: VARCHAR
+
+      # ---- Intraday/MTD Filter ----
+      - name: INTRADAY_TEST
+        synonyms:
+          - intraday filter
+          - intraday mtd
+        description: >
+          Classifies rows as 'Intraday' (action date = report date - 1) or 'MTD'.
+        expr: >
+          CASE
+            WHEN ACTION_DATE = (CASE WHEN DAY(CURRENT_DATE()) = 1 THEN CURRENT_DATE() - 1 ELSE CURRENT_DATE() END) - 1
+            THEN 'Intraday'
+            ELSE 'MTD'
+          END
+        data_type: VARCHAR
+
+    measures:
+      # ---- Login Measures ----
+      - name: LOGIN_COUNT
+        synonyms:
+          - login count
+          - logins
+        description: Count of loan logins.
+        expr: LOGIN_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: LOGIN_AMOUNT
+        synonyms:
+          - login amount
+        description: Total login amount.
+        expr: LOGIN_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: LOGIN_COUNT_CM_PT
+        synonyms:
+          - login count current month
+        description: Login count for the current month.
+        expr: LOGIN_COUNT_CM_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: LOGIN_AMOUNT_CM_PT
+        synonyms:
+          - login amount current month
+        description: Login amount for the current month.
+        expr: LOGIN_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: LOGIN_COUNT_LMSD_PT
+        synonyms:
+          - login count lmsd
+        description: Login count for last month same day.
+        expr: LOGIN_COUNT_LMSD_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: LOGIN_AMOUNT_LMSD_PT
+        synonyms:
+          - login amount lmsd
+        description: Login amount for last month same day.
+        expr: LOGIN_AMOUNT_LMSD_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Sanction Measures ----
+      - name: SANCTION_COUNT
+        synonyms:
+          - sanction count
+          - sanctions
+        description: Count of loan sanctions.
+        expr: SANCTION_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: SANCTION_AMOUNT
+        synonyms:
+          - sanction amount
+        description: Total sanction amount.
+        expr: SANCTION_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_ROI
+        synonyms:
+          - sanction roi
+          - sanction rate of interest
+        description: Sanction rate of interest.
+        expr: SANCTION_ROI
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANC_AMT_FD
+        synonyms:
+          - sanction amount first disbursal
+        description: Sanction amount for first disbursal cases.
+        expr: SANC_AMT_FD
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_COUNT_CM_PT
+        synonyms:
+          - sanction count current month
+        description: Sanction count for the current month.
+        expr: SANCTION_COUNT_CM_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: SANCTION_AMOUNT_CM_PT
+        synonyms:
+          - sanction amount current month
+        description: Sanction amount for the current month.
+        expr: SANCTION_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_COUNT_LMSD_PT
+        synonyms:
+          - sanction count lmsd
+        description: Sanction count for last month same day.
+        expr: SANCTION_COUNT_LMSD_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: SANC_AMOUNT_FD_CM_PT
+        synonyms:
+          - sanction amount fd current month
+        description: Sanction amount for first disbursal cases in the current month.
+        expr: SANC_AMOUNT_FD_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Reject Measures ----
+      - name: REJECT_COUNT
+        synonyms:
+          - reject count
+          - rejections
+        description: Count of loan rejections.
+        expr: REJECT_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: REJECT_AMOUNT
+        synonyms:
+          - reject amount
+        description: Total reject amount.
+        expr: REJECT_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: REJECT_COUNT_CM_PT
+        synonyms:
+          - reject count current month
+        description: Reject count for the current month.
+        expr: REJECT_COUNT_CM_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: REJECT_AMOUNT_CM_PT
+        synonyms:
+          - reject amount current month
+        description: Reject amount for the current month.
+        expr: REJECT_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: REJECT_COUNT_LMSD_PT
+        synonyms:
+          - reject count lmsd
+        description: Reject count for last month same day.
+        expr: REJECT_COUNT_LMSD_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      # ---- Disbursal Measures ----
+      - name: DISB_AMT
+        synonyms:
+          - disbursal amount
+          - disbursement amount
+        description: Total disbursal amount.
+        expr: DISB_AMT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_COUNT
+        synonyms:
+          - disbursal count
+        description: Count of disbursals.
+        expr: DISB_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: FINAL_DISBURSAL_NO
+        synonyms:
+          - final disbursal number
+        description: Final disbursal sequence number.
+        expr: FINAL_DISBURSAL_NO
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: DISB_AMOUNT_CR_CM_PT
+        synonyms:
+          - disbursal amount crore current month
+        description: Disbursal amount (in crore) for the current month.
+        expr: DISB_AMOUNT_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_AMOUNT_CR_LMSD_PT
+        synonyms:
+          - disbursal amount crore lmsd
+        description: Disbursal amount (in crore) for last month same day.
+        expr: DISB_AMOUNT_CR_LMSD_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: FD_AMOUNT_PT
+        synonyms:
+          - first disbursal amount
+        description: First disbursal amount.
+        expr: FD_AMOUNT_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: FD_AMOUNT_CM_PT
+        synonyms:
+          - first disbursal amount current month
+        description: First disbursal amount for the current month.
+        expr: FD_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: FD_AMOUNT_RTGS_PT
+        synonyms:
+          - first disbursal rtgs amount
+        description: First disbursal RTGS amount.
+        expr: FD_AMOUNT_RTGS_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PART_DISBURSAL_AMOUNT_PT
+        synonyms:
+          - part disbursal amount
+        description: Part disbursal amount.
+        expr: PART_DISBURSAL_AMOUNT_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PART_DISBURSAL_AMOUNT_CM_PT
+        synonyms:
+          - part disbursal amount current month
+        description: Part disbursal amount for the current month.
+        expr: PART_DISBURSAL_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: OLD_GROSS_DISB_CR_PT
+        synonyms:
+          - old gross disbursal crore
+        description: Old gross disbursal amount (in crore).
+        expr: OLD_GROSS_DISB_CR_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: OLD_GROSS_DISB_CR_CM_PT
+        synonyms:
+          - old gross disbursal crore current month
+        description: Old gross disbursal amount (in crore) for the current month.
+        expr: OLD_GROSS_DISB_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_AMT_HANDOVER
+        synonyms:
+          - disbursal handover amount
+        description: Disbursal amount at handover stage.
+        expr: DISB_AMT_HANDOVER
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Cancel Measures ----
+      - name: CANCEL_COUNT
+        synonyms:
+          - cancel count
+          - cancellations
+        description: Count of loan cancellations.
+        expr: CANCEL_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: CANCEL_AMT
+        synonyms:
+          - cancel amount
+        description: Total cancellation amount.
+        expr: CANCEL_AMT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: CANCEL_COUNT_CM_PT
+        synonyms:
+          - cancel count current month
+        description: Cancel count for the current month.
+        expr: CANCEL_COUNT_CM_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: CANCEL_AMOUNT_CR_CM_PT
+        synonyms:
+          - cancel amount crore current month
+        description: Cancel amount (in crore) for the current month.
+        expr: CANCEL_AMOUNT_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: CANCEL_COUNT_LMSD_PT
+        synonyms:
+          - cancel count lmsd
+        description: Cancel count for last month same day.
+        expr: CANCEL_COUNT_LMSD_PT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: CANCEL_AMOUNT_CR_LMSD_PT
+        synonyms:
+          - cancel amount crore lmsd
+        description: Cancel amount (in crore) for last month same day.
+        expr: CANCEL_AMOUNT_CR_LMSD_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Insurance and Fee Measures ----
+      - name: LIFE_INSURANCE_FEE
+        synonyms:
+          - life insurance fee
+          - li fee
+        description: Life insurance fee amount.
+        expr: LIFE_INSURANCE_FEE
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: HEALTH_INSURANCE_FEE
+        synonyms:
+          - health insurance fee
+        description: Health insurance fee amount.
+        expr: HEALTH_INSURANCE_FEE
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PROPERTY_INSURANCE_FEE
+        synonyms:
+          - property insurance fee
+        description: Property insurance fee amount.
+        expr: PROPERTY_INSURANCE_FEE
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: TOTAL_FEES_AMOUNT
+        synonyms:
+          - total fees
+          - total fee amount
+        description: Total fees amount (AF + PF + SC).
+        expr: TOTAL_FEES_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PROCESSING_FEE
+        synonyms:
+          - processing fee
+        description: Processing fee amount.
+        expr: PROCESSING_FEE
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: LIFE_INSURANCE_FEE_CM_PT
+        synonyms:
+          - life insurance fee current month
+        description: Life insurance fee for the current month.
+        expr: LIFE_INSURANCE_FEE_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: HEALTH_INSURANCE_FEE_CM_PT
+        synonyms:
+          - health insurance fee current month
+        description: Health insurance fee for the current month.
+        expr: HEALTH_INSURANCE_FEE_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PROPERTY_INSURANCE_FEE_CM_PT
+        synonyms:
+          - property insurance fee current month
+        description: Property insurance fee for the current month.
+        expr: PROPERTY_INSURANCE_FEE_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: TOTAL_FEES_AMOUNT_CM_PT
+        synonyms:
+          - total fees current month
+        description: Total fees amount for the current month.
+        expr: TOTAL_FEES_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- IRR and Loan Amount Measures ----
+      - name: IRR_AMOUNT_CM_PT
+        synonyms:
+          - irr amount current month
+          - weighted irr amount
+        description: IRR (interest rate) weighted amount for the current month.
+        expr: IRR_AMOUNT_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: LOAN_AMOUNT
+        synonyms:
+          - loan amount
+        description: Total loan amount.
+        expr: LOAN_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: LOAN_AMOUNT_CR_CM_PT
+        synonyms:
+          - loan amount crore current month
+        description: Loan amount (in crore) for the current month.
+        expr: LOAN_AMOUNT_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- IMD Measures ----
+      - name: IMD_AMOUNT
+        synonyms:
+          - imd amount
+        description: Initial margin deposit amount.
+        expr: IMD_AMOUNT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: IMD_CLEARED_LOGINS_COUNT
+        synonyms:
+          - imd cleared logins
+        description: Count of logins with cleared IMD.
+        expr: IMD_CLEARED_LOGINS_COUNT
+        data_type: NUMBER
+        default_aggregation: sum
+
+      # ---- Payment and Stock Measures ----
+      - name: PMT_AMT
+        synonyms:
+          - payment amount
+        description: Payment amount.
+        expr: PMT_AMT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: PD_PENDING
+        synonyms:
+          - pd pending count
+        description: PD pending flag (1 = pending, 0 = done).
+        expr: PD_PENDING
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: LEGAL_APPROVED_FLAG
+        synonyms:
+          - legal approved
+        description: Legal approval flag (1 = approved, 0 = not approved).
+        expr: LEGAL_APPROVED_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: STOCK_PMT_HANDOVER_NOT_DISBURSED_CR_CM_PT
+        synonyms:
+          - stock handover not disbursed current month
+        description: Stock of payment handovers not yet disbursed (in crore) for current month.
+        expr: STOCK_PMT_HANDOVER_NOT_DISBURSED_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: STOCK_PMT_CREATED_NOT_HANDOVER_CR_CM_PT
+        synonyms:
+          - stock created not handover current month
+        description: Stock of payments created but not handed over (in crore) for current month.
+        expr: STOCK_PMT_CREATED_NOT_HANDOVER_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_PMT_HANDOVER_NOT_DISBURSED_CR_CM_PT
+        synonyms:
+          - disbursal payment handover not disbursed current month
+        description: Disbursal payment handovers not yet disbursed (in crore) for current month.
+        expr: DISB_PMT_HANDOVER_NOT_DISBURSED_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_PMT_HANDOVER_DISBURSED_CR_CM_PT
+        synonyms:
+          - disbursal payment handover disbursed current month
+        description: Disbursal payment handovers already disbursed (in crore) for current month.
+        expr: DISB_PMT_HANDOVER_DISBURSED_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: DISB_PMT_CREATED_NOT_HANDOVER_CR_CM_PT
+        synonyms:
+          - disbursal payment created not handover current month
+        description: Disbursal payments created but not handed over (in crore) for current month.
+        expr: DISB_PMT_CREATED_NOT_HANDOVER_CR_CM_PT
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Channel Flag Measures ----
+      - name: E_MITRA_FLAG
+        synonyms:
+          - e mitra flag
+        description: E-Mitra channel flag (1 = yes).
+        expr: E_MITRA_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: DIRECT_FLAG
+        synonyms:
+          - direct flag
+        description: Direct channel flag (1 = yes).
+        expr: DIRECT_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: DSA_FLAG
+        synonyms:
+          - dsa flag
+        description: DSA channel flag (1 = yes).
+        expr: DSA_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: LP_FLAG
+        synonyms:
+          - lp flag
+        description: LP channel flag (1 = yes).
+        expr: LP_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: AAVASMITRA_FLAG
+        synonyms:
+          - mitra flag
+        description: AavasMitra channel flag (1 = yes).
+        expr: AAVASMITRA_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      - name: MARKETING_LOGIN_FLAG
+        synonyms:
+          - marketing login flag
+        description: Marketing login channel flag (1 = yes).
+        expr: MARKETING_LOGIN_FLAG
+        data_type: NUMBER
+        default_aggregation: sum
+
+      # ===========================================================
+      # CALCULATED METRICS (converted from Tableau calculated fields)
+      # All XML entities (&lt; &gt; &amp; &apos;) have been decoded
+      # to proper SQL operators (>=, <=, <, >, etc.)
+      # ===========================================================
+
+      # ---- Sanction Rate Metrics ----
+      - name: SANCTION_RATE_CM
+        synonyms:
+          - sanction rate current month
+        description: >
+          Sanction rate for the current month = sanction count /
+          (sanction count + reject count). Expressed as a ratio (0 to 1).
+        expr: >
+          CASE
+            WHEN (SUM(SANCTION_COUNT_CM_PT) + SUM(REJECT_COUNT_CM_PT)) = 0 THEN NULL
+            ELSE SUM(SANCTION_COUNT_CM_PT) * 1.0 / (SUM(SANCTION_COUNT_CM_PT) + SUM(REJECT_COUNT_CM_PT))
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_RATE_LMSD
+        synonyms:
+          - sanction rate lmsd
+          - sanction rate last month same day
+        description: >
+          Sanction rate for last month same day = sanction count lmsd /
+          (sanction count lmsd + reject count lmsd).
+        expr: >
+          CASE
+            WHEN (SUM(SANCTION_COUNT_LMSD_PT) + SUM(REJECT_COUNT_LMSD_PT)) = 0 THEN NULL
+            ELSE SUM(SANCTION_COUNT_LMSD_PT) * 1.0 / (SUM(SANCTION_COUNT_LMSD_PT) + SUM(REJECT_COUNT_LMSD_PT))
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_TO_LOGIN_RATIO_CM
+        synonyms:
+          - sanction to login ratio current month
+        description: >
+          Sanction to login ratio for the current month = sanction count cm / login count cm.
+        expr: >
+          CASE
+            WHEN SUM(LOGIN_COUNT_CM_PT) = 0 THEN NULL
+            ELSE SUM(SANCTION_COUNT_CM_PT) * 1.0 / SUM(LOGIN_COUNT_CM_PT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: SANCTION_TO_LOGIN_RATIO_LMSD
+        synonyms:
+          - sanction to login ratio lmsd
+        description: >
+          Sanction to login ratio for last month same day = sanction count lmsd / login count lmsd.
+        expr: >
+          CASE
+            WHEN SUM(LOGIN_COUNT_LMSD_PT) = 0 THEN NULL
+            ELSE SUM(SANCTION_COUNT_LMSD_PT) * 1.0 / SUM(LOGIN_COUNT_LMSD_PT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- WIRR (Weighted Internal Rate of Return) ----
+      - name: WIRR_CM
+        synonyms:
+          - wirr current month
+          - weighted irr current month
+        description: >
+          Weighted IRR for the current month = IRR amount cm / sanction amount FD cm.
+        expr: >
+          CASE
+            WHEN SUM(SANC_AMOUNT_FD_CM_PT) = 0 THEN NULL
+            ELSE SUM(IRR_AMOUNT_CM_PT) / SUM(SANC_AMOUNT_FD_CM_PT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Net Disbursal Metrics ----
+      - name: NET_DISBURSAL_AMOUNT_CM
+        synonyms:
+          - net disbursal amount current month
+        description: >
+          Net disbursal amount for the current month = gross disbursal amount cm - cancel amount cm.
+          Cancel amount is zero-filled when NULL.
+        expr: >
+          SUM(DISB_AMOUNT_CR_CM_PT) - SUM(COALESCE(CANCEL_AMOUNT_CR_CM_PT, 0))
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: NET_DISBURSAL_AMOUNT_LMSD
+        synonyms:
+          - net disbursal amount lmsd
+        description: >
+          Net disbursal amount for last month same day = gross disbursal amount lmsd - cancel amount lmsd.
+        expr: >
+          SUM(DISB_AMOUNT_CR_LMSD_PT) - SUM(COALESCE(CANCEL_AMOUNT_CR_LMSD_PT, 0))
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Insurance Penetration Metrics ----
+      - name: TOTAL_INSURANCE_PT
+        synonyms:
+          - total insurance amount
+        description: >
+          Total insurance amount in crore (health + life + property insurance fees) / 10000000.
+        expr: >
+          (COALESCE(HEALTH_INSURANCE_FEE_CM_PT, 0) + COALESCE(LIFE_INSURANCE_FEE_CM_PT, 0) + COALESCE(PROPERTY_INSURANCE_FEE_CM_PT, 0)) / 10000000.0
+        data_type: FLOAT
+        default_aggregation: sum
+
+      - name: INSURANCE_PENETRATION_PT
+        synonyms:
+          - insurance penetration
+        description: >
+          Insurance penetration = total insurance amount (in crore) / sanction amount FD cm.
+        expr: >
+          CASE
+            WHEN SUM(SANC_AMOUNT_FD_CM_PT) = 0 THEN NULL
+            ELSE SUM((COALESCE(HEALTH_INSURANCE_FEE_CM_PT, 0) + COALESCE(LIFE_INSURANCE_FEE_CM_PT, 0) + COALESCE(PROPERTY_INSURANCE_FEE_CM_PT, 0)) / 10000000.0) / SUM(SANC_AMOUNT_FD_CM_PT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Fee Penetration ----
+      - name: FEE_PENETRATION_CM_PT
+        synonyms:
+          - fee penetration current month
+          - af pf sc pdd penetration
+        description: >
+          Fee penetration for the current month = (total fees cm / 10000000) / sanction amount FD cm.
+        expr: >
+          CASE
+            WHEN SUM(SANC_AMOUNT_FD_CM_PT) = 0 THEN NULL
+            ELSE (SUM(TOTAL_FEES_AMOUNT_CM_PT) / 10000000.0) / SUM(SANC_AMOUNT_FD_CM_PT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Average IMD ----
+      - name: AVG_IMD_PER_LOAN
+        synonyms:
+          - average imd per loan
+          - avg imd amount
+        description: >
+          Average IMD amount per loan = total IMD amount / IMD cleared logins count.
+        expr: >
+          CASE
+            WHEN SUM(IMD_CLEARED_LOGINS_COUNT) = 0 THEN NULL
+            ELSE SUM(IMD_AMOUNT) / SUM(IMD_CLEARED_LOGINS_COUNT)
+          END
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Gross Disbursal Amount in Crore ----
+      - name: GROSS_DISBURSAL_AMT_CR
+        synonyms:
+          - gross disbursal crore
+          - gross disbursal amount in crore
+        description: >
+          Gross disbursal amount converted to crore (divided by 10000000).
+        expr: COALESCE(DISB_AMT, 0) / 10000000.0
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Cancel Amount in Crore ----
+      - name: CANCEL_AMT_CR
+        synonyms:
+          - cancel amount crore
+        description: >
+          Cancel amount converted to crore (divided by 10000000).
+        expr: COALESCE(CANCEL_AMT, 0) / 10000000.0
+        data_type: FLOAT
+        default_aggregation: sum
+
+      # ---- Net Disbursal Amount in Crore (daily) ----
+      - name: NET_DISBURSAL_AMT_CR
+        synonyms:
+          - net disbursal crore
+          - net disbursal amount in crore
+        description: >
+          Net disbursal amount in crore = (gross disbursal - cancel) / 10000000.
+        expr: (COALESCE(DISB_AMT, 0) - COALESCE(CANCEL_AMT, 0)) / 10000000.0
+        data_type: FLOAT
+        default_aggregation: sum
+
+    filters:
+      - name: ACTION_DATE_FILTER
+        synonyms:
+          - date filter
+          - action date range
+        description: >
+          Filter by action date. Commonly used to restrict to the last 2-3 months
+          relative to the report date for daily movement views.
+        expr: ACTION_DATE
+
+      - name: USER_ACCESS_FILTER
+        synonyms:
+          - user access
+          - hierarchy access filter
+        description: >
+          Row-level security filter based on user ID matching against sales hierarchy
+          (VH_ID, NSM_ID, ZH_ID) or credit hierarchy (NCH_ID, ZCH_ID, ZCM_ID).
+          Super users bypass this filter. Used to restrict data visibility by employee role.
+        expr: >
+          CASE
+            WHEN VH_ID IS NOT NULL THEN VH_ID
+            WHEN NSM_ID IS NOT NULL THEN NSM_ID
+            WHEN ZH_ID IS NOT NULL THEN ZH_ID
+            ELSE 'ALL'
+          END
+
+      - name: BUSINESS_VERTICAL_FILTER
+        synonyms:
+          - vertical filter
+          - hl nhl filter
+        description: Filter by business vertical (HL/NHL).
+        expr: BUSINESS_VERTICAL
+
+      - name: PRODUCT_NAME_FILTER
+        synonyms:
+          - product filter
+        description: Filter by product name.
+        expr: PRODUCT_NAME
+
+      - name: PRODUCT_CATEGORY_FILTER
+        synonyms:
+          - product category filter
+          - hl nhl category
+        description: Filter by product category.
+        expr: PRODUCT_CATEGORY
+
+      - name: GEO_STATE_FILTER
+        synonyms:
+          - state filter
+          - geographic state filter
+        description: Filter by geographic state.
+        expr: GEO_STATE
+
+      - name: GEO_BRANCH_FILTER
+        synonyms:
+          - branch filter
+          - geographic branch filter
+        description: Filter by geographic branch.
+        expr: GEO_BRANCH
+
+      - name: CHANNEL_FILTER
+        synonyms:
+          - channel filter
+          - sourcing channel filter
+        description: >
+          Filter by derived channel (E-Mitra, Direct, DSA, LP, Mitra, Marketing, Others).
+        expr: >
+          CASE
+            WHEN E_MITRA_FLAG = 1 THEN 'E-Mitra'
+            WHEN DIRECT_FLAG = 1 THEN 'Direct'
+            WHEN DSA_FLAG = 1 THEN 'DSA'
+            WHEN LP_FLAG = 1 THEN 'LP'
+            WHEN AAVASMITRA_FLAG = 1 THEN 'Mitra'
+            WHEN MARKETING_LOGIN_FLAG = 1 THEN 'Marketing'
+            ELSE 'Others'
+          END
+
+      - name: REPORT_DATE_MONTH_FILTER
+        synonyms:
+          - report month filter
+          - current month filter
+        description: >
+          Filter to show data from the last 2 months relative to the report date.
+          Equivalent to: ACTION_DATE >= DATEADD('month', -2, DATE_TRUNC('month', REP_DATE_PT)).
+        expr: ACTION_DATE
